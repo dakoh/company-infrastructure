@@ -1,0 +1,213 @@
+{
+  // company-infrastructure/monitoring/grafana/dashboards/pipeline-performance.json
+  "dashboard": {
+    "id": null,
+    "title": "Pipeline Performance",
+    "tags": ["smartdoc", "pipeline"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Pipeline Throughput",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+        "targets": [
+          {
+            "expr": "rate(file_ingestor_files_processed_total[5m])",
+            "legendFormat": "Files Ingested/sec",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(ocr_processor_files_processed_total[5m])",
+            "legendFormat": "Files OCR Processed/sec",
+            "refId": "B"
+          },
+          {
+            "expr": "rate(llm_parser_documents_processed_total[5m])",
+            "legendFormat": "Documents LLM Processed/sec",
+            "refId": "C"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops",
+            "color": {"mode": "palette-classic"},
+            "custom": {"drawStyle": "line", "lineWidth": 2}
+          }
+        }
+      },
+      {
+        "id": 2,
+        "title": "Processing Latency by Stage",
+        "type": "bargauge",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+        "targets": [
+          {
+            "expr": "file_ingestor_processing_duration_seconds",
+            "legendFormat": "File Ingestor",
+            "refId": "A"
+          },
+          {
+            "expr": "ocr_processor_processing_duration_seconds",
+            "legendFormat": "OCR Processor",
+            "refId": "B"
+          },
+          {
+            "expr": "llm_parser_processing_duration_seconds",
+            "legendFormat": "LLM Parser",
+            "refId": "C"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "color": {"mode": "palette-classic"},
+            "custom": {"displayMode": "gradient"}
+          }
+        }
+      },
+      {
+        "id": 3,
+        "title": "Queue Sizes",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 8, "x": 0, "y": 8},
+        "targets": [
+          {
+            "expr": "kafka_topic_partition_current_offset{topic=\"smartdoc.files.ingested\"} - kafka_consumer_group_offset{group=\"smartdoc-ocr-processor\"}",
+            "legendFormat": "OCR Input Queue",
+            "refId": "A"
+          },
+          {
+            "expr": "kafka_topic_partition_current_offset{topic=\"smartdoc.files.processed\"} - kafka_consumer_group_offset{group=\"smartdoc-llm-parser\"}",
+            "legendFormat": "LLM Input Queue",
+            "refId": "B"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "palette-classic"},
+            "custom": {"drawStyle": "line", "lineWidth": 2}
+          }
+        }
+      },
+      {
+        "id": 4,
+        "title": "Success Rate by Service",
+        "type": "gauge",
+        "gridPos": {"h": 8, "w": 8, "x": 8, "y": 8},
+        "targets": [
+          {
+            "expr": "(file_ingestor_files_processed_total / (file_ingestor_files_processed_total + file_ingestor_files_failed_total)) * 100",
+            "legendFormat": "File-Ingestor",
+            "refId": "A"
+          },
+          {
+            "expr": "(ocr_processor_files_processed_total / (ocr_processor_files_processed_total + ocr_processor_files_failed_total)) * 100",
+            "legendFormat": "OCR-Processor",
+            "refId": "B"
+          },
+          {
+            "expr": "(llm_parser_documents_processed_total / (llm_parser_documents_processed_total + llm_parser_documents_failed_total)) * 100",
+            "legendFormat": "LLM-Parser",
+            "refId": "C"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "min": 0,
+            "max": 100,
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "yellow", "value": 90},
+                {"color": "green", "value": 95}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 5,
+        "title": "Document Type Distribution",
+        "type": "piechart",
+        "gridPos": {"h": 8, "w": 8, "x": 16, "y": 8},
+        "targets": [
+          {
+            "expr": "file_ingestor_files_by_type",
+            "legendFormat": "{{document_type}}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "palette-classic"}
+          }
+        }
+      },
+      {
+        "id": 6,
+        "title": "Pipeline Efficiency",
+        "type": "stat",
+        "gridPos": {"h": 6, "w": 6, "x": 0, "y": 16},
+        "targets": [
+          {
+            "expr": "(llm_parser_documents_processed_total / file_ingestor_files_processed_total) * 100",
+            "legendFormat": "End-to-End Success Rate",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "yellow", "value": 80},
+                {"color": "green", "value": 95}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 7,
+        "title": "Average Processing Time",
+        "type": "stat",
+        "gridPos": {"h": 6, "w": 6, "x": 6, "y": 16},
+        "targets": [
+          {
+            "expr": "(file_ingestor_processing_duration_seconds + ocr_processor_processing_duration_seconds + llm_parser_processing_duration_seconds) / 3",
+            "legendFormat": "Avg Pipeline Time",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "color": {"mode": "value"}
+          }
+        }
+      }
+    ],
+    "time": {"from": "now-1h", "to": "now"},
+    "timepicker": {},
+    "templating": {
+      "list": [
+        {
+          "name": "time_range",
+          "type": "interval",
+          "query": "1h,6h,12h,24h,7d,30d",
+          "refresh": 1,
+          "includeAll": false,
+          "current": {"text": "1h", "value": "1h"}
+        }
+      ]
+    },
+    "refresh": "15s",
+    "schemaVersion": 36,
+    "version": 1,
+    "uid": "pipeline-performance"
+  }
+}

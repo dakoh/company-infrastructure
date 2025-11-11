@@ -1,0 +1,247 @@
+company-infrastructure/
+├── smartdoc-ai/                           # ✅ Euer aktuelles Projekt
+│   ├── docker-compose.yml                 # ✅ Nur SmartDoc Services
+│   ├── .env                               # ✅ SmartDoc-spezifische Umgebungsvariablen
+│   ├── settings.conf                      # ✅ SmartDoc Konfiguration
+│   ├── src/                               # ✅ Unveränderter Source Code
+│   │   ├── core/                          # ✅ Kernfunktionalität
+│   │   │   ├── __init__.py                # ✅
+│   │   │   ├── base_document.py           # ✅ Basis-Dokumentklasse
+│   │   │   ├── document_processor.py      # ✅ Basis-Verarbeitung
+│   │   │   ├── document_registry.py       # ✅ Registry für Dokumenttypen
+│   │   │   └── base_parser.py             # ✅ Basis-Parser Interface
+│   │   ├── document_types/                # ✅ Dokumenttypen als Plugins
+│   │   │   ├── __init__.py                # ✅ Document Discovery & Registry
+│   │   │   ├── base_document_type.py      # ✅Basis-Dokumenttyp
+│   │   │   └── invoices/                  # ✅ Erster Dokumenttyp (existiert bereits)
+│   │   │       ├── __init__.py            # ✅
+│   │   │       ├── invoice_document.py    # ✅ Invoice-spezifische Implementierung
+│   │   │       ├── invoice_parser.py      # ✅ Invoice-spezifischer Parser
+│   │   │       └── invoice_llm_processor.py # ✅
+│   │   ├── file-ingestor/                 # ✅ 
+│   │   │   └── services/                  # ✅
+│   │   │       └── document_router.py     # ✅
+│   │   ├── ocr-processor/                 # Unverändert  
+│   │   └── llm-parser/                    # ✅ Wird erweitert
+│   │       └── main.py                    # ✅ 
+│   │       └── services/
+│   │           └── llm_orchestrator.py    # ✅
+│   │           └── kafka_consumer.py      # ✅  
+│   ├── data/                          # SmartDoc Daten
+│   │   ├── input/                     # ✅ 
+│   │   ├── processed/                 # ✅ 
+│   │   ├── rejected/                  # ✅ 
+│   │   └── temp/                      # ✅ 
+│   └── README.md
+├── kafka-cluster/                         # Zentraler Kafka Cluster
+│   ├── docker-compose.yml                 # ✅ Kafka + Zookeeper
+│   ├── .env                               # Kafka Konfiguration
+│   ├── config/
+│   │   ├── server.properties              # Kafka Server Config
+│   │   ├── zookeeper.properties           # Zookeeper Config
+│   │   └── client.properties              # Client Config
+│   ├── scripts/
+│   │   ├── create-topics.sh               # Topic Management
+│   │   └── health-check.sh                # Cluster Health
+│   └── monitoring/
+│       ├── prometheus.yml                 # Kafka Metrics
+│       └── dashboard.json                 # Grafana Dashboard
+├── monitoring/                            # Zentrale Überwachung
+│   ├── docker-compose.yml                 # Monitoring Stack
+│   ├── prometheus/
+│   │   ├── prometheus.yml                 # Metrics Configuration
+│   │   └── alerts.yml                     Alert Rules
+│   ├── grafana/
+│   │   ├── provisioning/                  # Dashboards & Datasources
+│   │   └── dashboards/
+│   ├── loki/                              # Log Aggregation
+│   │   └── loki-config.yml
+│   └── node-exporter/                     # System Metrics
+├── shared-networks/                       # Geteilte Netzwerke
+│   └── docker-compose.networks.yml        # Network Definitions
+├── reverse-proxy/                         # Optional: Traefik/Nginx
+│   ├── docker-compose.yml
+│   ├── traefik.yml
+│   └── config/
+├── scripts/                               # Globale Skripte
+│   ├── deploy-all.sh                      # ✅ Deploys entire infrastructure
+│   ├── start-smartdoc.sh                  # ✅ Start only SmartDoc
+│   ├── start-kafka.sh                     # ✅ Start only Kafka
+│   ├── stop-all.sh                        # Stop everything
+│   └── health-check.sh                    # Infrastructure health
+└── README.md                              # Gesamtdokumentation
+
+
+
+
+
+**********
+
+
+📁 SmartDoc-AI - Komplette Projektstruktur
+🏗️ Infrastructure Root
+
+
+company-infrastructure/
+├── ✅ smartdoc-ai/                           # Hauptprojekt
+├── ✅ kafka-cluster/                         # Zentraler Kafka Cluster
+├── ✅ shared-networks/                       # Geteilte Netzwerke
+├── ✅ monitoring/                            # Monitoring Stack (teilweise)
+└── ✅ scripts/                               # Deployment Scripts
+
+
+📋 SmartDoc-AI Service (VOLLSTÄNDIG)
+
+smartdoc-ai/
+├── ✅ docker-compose.yml                     # Service Composition
+├── ✅ .env                                   # Environment Variables
+├── ✅ settings.conf                          # Zentrale Konfiguration
+├── ✅ data/                                  # Datenverzeichnis
+│   ├── ✅ input/
+│   ├── ✅ processed/
+│   ├── ✅ rejected/
+│   └── ✅ temp/
+├── ✅ src/
+│   ├── ✅ core/                              # Kernfunktionalität
+│   │   ├── ✅ __init__.py
+│   │   ├── ✅ base_document.py
+│   │   ├── ✅ base_parser.py
+│   │   ├── ✅ document_processor.py
+│   │   └── ✅ document_registry.py
+│   ├── ✅ config/                            # Konfiguration
+│   │   └── ✅ settings.py
+│   ├── ✅ document_types/                    # Dokumenttypen
+│   │   ├── ✅ __init__.py
+│   │   ├── ✅ base_document_type.py
+│   │   └── ✅ invoices/                      # Invoice-spezifisch
+│   │       ├── ✅ __init__.py
+│   │       ├── ✅ invoice_document.py
+│   │       ├── ✅ invoice_parser.py
+│   │       └── ✅ invoice_llm_processor.py
+│   ├── ✅ file-ingestor/                     # Service 1: File Ingestor
+│   │   ├── ✅ Dockerfile
+│   │   ├── ✅ main.py
+│   │   ├── ✅ requirements.txt
+│   │   ├── ✅ config/
+│   │   │   └── ✅ settings.py
+│   │   └── ✅ services/
+│   │       └── ✅ document_router.py
+│   ├── ✅ ocr-processor/                     # Service 2: OCR Processor
+│   │   ├── ✅ Dockerfile
+│   │   ├── ✅ main.py
+│   │   ├── ✅ requirements.txt
+│   │   ├── ✅ config/
+│   │   │   ├── ✅ anonymization.py
+│   │   │   ├── ✅ prompt_settings.py
+│   │   │   └── ✅ settings.py
+│   │   └── ✅ services/
+│   │       ├── ✅ kafka_consumer.py
+│   │       ├── ✅ ocr_engine.py
+│   │       └── ✅ ocr_processor.py
+│   ├── ✅ llm-parser/                        # Service 3: LLM Parser
+│   │   ├── ✅ Dockerfile
+│   │   ├── ✅ main.py
+│   │   ├── ✅ requirements.txt
+│   │   ├── ✅ config/
+│   │   │   └── ✅ settings.py
+│   │   └── ✅ services/
+│   │       ├── ✅ kafka_consumer.py
+│   │       └── ✅ llm_orchestrator.py
+│   └── ✅ shared_lib/                        # Shared Libraries
+│       ├── ✅ custom_logging/
+│       │   └── ✅ structured_logger.py
+│       ├── ✅ error_handling/
+│       │   └── ✅ error_handler.py
+│       ├── ✅ llm_client.py
+│       ├── ✅ prompt_management/
+│       │   └── ✅ prompt_settings.py
+│       └── ✅ monitoring/                    # NEU: Monitoring Libraries
+│           ├── ✅ health_check.py
+│           ├── ✅ metrics_collector.py
+│           └── ✅ alert_manager.py
+└── ✅ tests/                                 # NEU: Test Suite
+    ├── ✅ conftest.py
+    ├── ✅ test_file_ingestor.py
+    ├── ✅ test_ocr_processor.py
+    ├── ✅ test_llm_parser.py
+    ├── ✅ test_integration.py
+    ├── ✅ requirements.txt
+    └── ✅ run_tests.sh
+
+
+⚡ Kafka Cluster (VOLLSTÄNDIG)
+
+kafka-cluster/
+├── ✅ docker-compose.yml                     # Kafka + Zookeeper
+├── ✅ .env                                   # Kafka Konfiguration
+├── ✅ config/
+│   ├── ✅ server.properties                  # Kafka Server Config
+│   ├── ✅ zookeeper.properties               # Zookeeper Config
+│   └── ✅ client.properties                  # Client Config
+└── ✅ scripts/
+    └── ✅ create-topics.sh                   # NEU: Topic Management
+
+
+🌐 Shared Networks (VOLLSTÄNDIG)
+
+monitoring/
+├── ✅ docker-compose.yml                    # NEU: Monitoring Stack
+├── ✅ grafana/                              # FEHLT: Dashboards
+│   ├── ✅ provisioning/
+│   └── ✅ dashboards/
+├── ✅ loki/                                 # NEU: Log Aggregation
+│   └── ✅ loki-config.yml
+├── ✅ prometheus/                           # NEU: Metrics
+│   ├── ✅ prometheus.yml
+│   └── ✅ alerts.yml
+└── ✅ promtail/                             # NEU: Log Collection
+    └── ✅ promtail-config.yml
+
+
+🚀 Scripts (VOLLSTÄNDIG)
+
+scripts/
+├── ✅ deploy-all.sh                         # Deploys entire infrastructure
+├── ✅ start-smartdoc.sh                     # Start only SmartDoc
+├── ✅ start-kafka.sh                        # Start only Kafka
+├── ✅ stop-all.sh                           # NEU: Stop everything
+├── ✅ health-check.sh                       # NEU: Infrastructure health
+├── ✅ test-pipeline.sh                      # NEU: Pipeline testing
+├── ✅ validate-services.sh                  # NEU: Service validation
+└── ✅ smoke-test.sh                         # NEU: Smoke tests
+
+
+🎯 Kern-Services:
+
+File-Ingestor Service (komplett)
+OCR-Processor Service (komplett)
+LLM-Parser Service (komplett)
+Invoice Document Type (komplett)
+
+🔧 Infrastruktur:
+
+Docker Compose für alle Services
+Kafka Cluster mit 3 Nodes
+Shared Networks
+Zentrale Konfiguration
+
+🧪 Testing & Qualität:
+
+Unit Tests für alle Services
+Integration Tests
+Test Runner und Coverage
+
+📈 Monitoring & Observability:
+
+Health Check Library
+Metrics Collector
+Alert Manager
+Prometheus + Loki Setup
+
+🚀 Deployment:
+
+Komplette Script-Suite
+Health Checks
+Validation Scripts
+Smoke Tests
+

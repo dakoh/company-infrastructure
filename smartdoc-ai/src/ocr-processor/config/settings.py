@@ -58,6 +58,7 @@ def _load_central_config() -> Dict[str, Any]:
         map_section('processing')
         map_section('storage')
         map_section('file_paths')
+        map_section('ocr')  # NEU: OCR-spezifische Einstellungen
         
         logger.info(
             "Central configuration loaded successfully",
@@ -124,11 +125,16 @@ class Settings:
         self.max_file_size_mb = self._get_int("max_file_size_mb", 50)
         self.supported_extensions = self._get(
             "supported_extensions", 
-            ".pdf,.docx,.txt,.png,.jpg,.jpeg"
+            ".pdf,.docx,.txt,.png,.jpg,.jpeg,.tiff,.tif,.bmp"  # ERWEITERT: Weitere Bildformate
         )
+        self.processing_timeout = self._get_int("processing_timeout", 300)
+        
+        # OCR Configuration - ZUSÄTZLICHE EINSTELLUNGEN
         self.ocr_enabled = self._get_bool("ocr_enabled", True)
         self.ocr_languages = self._get("ocr_languages", "deu,eng,fra,ita,spa")
-        self.processing_timeout = self._get_int("processing_timeout", 300)
+        self.ocr_engine = self._get("ocr_engine", "tesseract")  # NEU
+        self.ocr_dpi = self._get_int("ocr_dpi", 300)  # NEU
+        self.ocr_psm = self._get_int("ocr_psm", 6)  # NEU: Page Segmentation Mode
         
         # Storage Configuration
         self.storage_type = self._get("type", "local")
@@ -138,6 +144,7 @@ class Settings:
         self.processed_dir = self._get("processed_dir", "processed")
         self.input_dir = self._get("input_dir", "input")
         self.error_dir = self._get("error_dir", "input/err")
+        self.temp_dir = self._get("temp_dir", "temp")  # NEU: Temporärverzeichnis
     
     def _get(self, key: str, default: str = "") -> str:
         """Get string configuration value."""
@@ -148,12 +155,13 @@ class Settings:
         try:
             value = self._get(key, str(default))
             return int(value)
-        except (ValueError, TypeError):
+        except (ValueError, TypeError) as e:  # VERBESSERT: Exception-Variable
             logger.warning(
                 "Invalid integer configuration, using default",
                 key=key,
                 value=value,
-                default=default
+                default=default,
+                error=str(e)  # NEU: Error-Logging
             )
             return default
     
@@ -162,12 +170,13 @@ class Settings:
         try:
             value = self._get(key, str(default))
             return float(value)
-        except (ValueError, TypeError):
+        except (ValueError, TypeError) as e:  # VERBESSERT: Exception-Variable
             logger.warning(
                 "Invalid float configuration, using default",
                 key=key,
                 value=value,
-                default=default
+                default=default,
+                error=str(e)  # NEU: Error-Logging
             )
             return default
     
@@ -176,12 +185,13 @@ class Settings:
         try:
             value = self._get(key, str(default)).lower()
             return value in ("true", "yes", "1", "on")
-        except (ValueError, TypeError):
+        except (ValueError, TypeError) as e:  # VERBESSERT: Exception-Variable
             logger.warning(
                 "Invalid boolean configuration, using default",
                 key=key,
                 value=value,
-                default=default
+                default=default,
+                error=str(e)  # NEU: Error-Logging
             )
             return default
     
@@ -197,7 +207,7 @@ class Settings:
     def supported_extensions_list(self) -> List[str]:
         """Get supported extensions as list."""
         return [
-            ext.strip() 
+            ext.strip().lower()  # VERBESSERT: Kleinbuchstaben für Konsistenz
             for ext in self.supported_extensions.split(",") 
             if ext.strip()
         ]
@@ -206,7 +216,7 @@ class Settings:
     def ocr_languages_list(self) -> List[str]:
         """Get OCR languages as list."""
         return [
-            lang.strip() 
+            lang.strip().lower()  # VERBESSERT: Kleinbuchstaben für Konsistenz
             for lang in self.ocr_languages.split(",") 
             if lang.strip()
         ]
@@ -224,7 +234,10 @@ class Settings:
             'eng': 'English',
             'fra': 'French',
             'ita': 'Italian',
-            'spa': 'Spanish'
+            'spa': 'Spanish',
+            'por': 'Portuguese',  # ERWEITERT
+            'nld': 'Dutch',       # ERWEITERT
+            'rus': 'Russian'      # ERWEITERT
         }
         return [
             language_map.get(lang, lang) 
@@ -235,6 +248,18 @@ class Settings:
     def resolved_processed_dir(self) -> Path:
         """Get resolved absolute path for processed directory."""
         path = Path(self.processed_dir)
+        
+        if not path.is_absolute():
+            base_dir = Path(self.base_dir)
+            path = base_dir / path
+        
+        path.mkdir(parents=True, exist_ok=True)
+        return path.resolve()
+    
+    @property
+    def resolved_temp_dir(self) -> Path:  # NEU: Temporärverzeichnis
+        """Get resolved absolute path for temporary directory."""
+        path = Path(self.temp_dir)
         
         if not path.is_absolute():
             base_dir = Path(self.base_dir)
@@ -265,15 +290,21 @@ class Settings:
             "processing": {
                 "max_file_size_mb": self.max_file_size_mb,
                 "supported_extensions": self.supported_extensions_list,
-                "ocr_enabled": self.ocr_enabled,
-                "ocr_languages": self.ocr_languages_list,
-                "ocr_languages_human": self.supported_languages_human,
                 "processing_timeout": self.processing_timeout
+            },
+            "ocr": {  # NEU: OCR-spezifische Einstellungen gruppiert
+                "enabled": self.ocr_enabled,
+                "engine": self.ocr_engine,
+                "languages": self.ocr_languages_list,
+                "languages_human": self.supported_languages_human,
+                "dpi": self.ocr_dpi,
+                "psm": self.ocr_psm
             },
             "storage": {
                 "type": self.storage_type,
                 "base_dir": self.base_dir,
-                "processed_dir": str(self.resolved_processed_dir)
+                "processed_dir": str(self.resolved_processed_dir),
+                "temp_dir": str(self.resolved_temp_dir)  # NEU
             }
         }
 
@@ -295,8 +326,9 @@ def get_settings() -> Settings:
                 "OCR Processor configuration loaded",
                 kafka_brokers=config_summary["kafka"]["bootstrap_servers"],
                 kafka_consumer_group=config_summary["kafka"]["consumer_group"],
-                ocr_languages=config_summary["processing"]["ocr_languages_human"],
-                input_topic=config_summary["kafka"]["topics"]["input"]
+                ocr_languages=config_summary["ocr"]["languages_human"],  # KORRIGIERT: Pfad geändert
+                input_topic=config_summary["kafka"]["topics"]["input"],
+                ocr_enabled=config_summary["ocr"]["enabled"]
             )
         except Exception as error:
             logger.error(
@@ -331,5 +363,25 @@ def get_kafka_settings() -> Dict[str, Any]:
         "output_topic": settings.kafka_output_topic,
         "error_topic": settings.kafka_error_topic,
         "security_protocol": settings.kafka_security_protocol,
-        "auto_offset_reset": settings.kafka_auto_offset_reset
+        "auto_offset_reset": settings.kafka_auto_offset_reset,
+        "enable_auto_commit": settings.kafka_enable_auto_commit
+    }
+
+
+# NEU: OCR-spezifische Einstellungen
+def get_ocr_settings() -> Dict[str, Any]:
+    """
+    Get OCR-related settings for convenience.
+    
+    Returns:
+        Dictionary with OCR settings
+    """
+    settings = get_settings()
+    return {
+        "enabled": settings.ocr_enabled,
+        "languages": settings.ocr_languages_list,
+        "language_string": settings.ocr_language_string,
+        "engine": settings.ocr_engine,
+        "dpi": settings.ocr_dpi,
+        "psm": settings.ocr_psm
     }

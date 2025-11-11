@@ -1,0 +1,50 @@
+# company-infrastructure/monitoring/prometheus/prometheus.yml
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - "alerts.yml"
+
+scrape_configs:
+  # SmartDoc-AI Services
+  - job_name: 'file-ingestor'
+    static_configs:
+      - targets: ['file-ingestor:8000']
+    metrics_path: /metrics
+    scrape_interval: 30s
+
+  - job_name: 'ocr-processor'
+    static_configs:
+      - targets: ['ocr-processor:8001']
+    metrics_path: /metrics
+    scrape_interval: 30s
+
+  - job_name: 'llm-parser'
+    static_configs:
+      - targets: ['llm-parser:8002']
+    metrics_path: /metrics
+    scrape_interval: 30s
+
+  # Kafka Metrics
+  - job_name: 'kafka'
+    static_configs:
+      - targets: ['kafka-exporter:9308']
+    scrape_interval: 30s
+
+  # Node Exporter
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+    scrape_interval: 30s
+
+  # Docker
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+    scrape_interval: 30s
+
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']

@@ -1,0 +1,228 @@
+{
+  // company-infrastructure/monitoring/grafana/dashboards/smartdoc-overview.json
+  "dashboard": {
+    "id": null,
+    "title": "SmartDoc-AI Overview",
+    "tags": ["smartdoc", "overview"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Service Health Status",
+        "type": "stat",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+        "targets": [
+          {
+            "expr": "up{job=~\"file-ingestor|ocr-processor|llm-parser\"}",
+            "legendFormat": "{{job}}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "mappings": [
+              {"from": "null", "to": "N/A", "type": "special"},
+              {"from": "1", "to": "Healthy", "type": "special"},
+              {"from": "0", "to": "Down", "type": "special"}
+            ],
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": null},
+                {"color": "green", "value": 1}
+              ]
+            }
+          }
+        },
+        "options": {
+          "reduceOptions": {"values": false, "calcs": ["lastNotNull"]},
+          "orientation": "horizontal",
+          "textMode": "value_and_name"
+        }
+      },
+      {
+        "id": 2,
+        "title": "Requests per Second",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+        "targets": [
+          {
+            "expr": "rate(file_ingestor_requests_total[1m])",
+            "legendFormat": "File-Ingestor",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(ocr_processor_requests_total[1m])",
+            "legendFormat": "OCR-Processor",
+            "refId": "B"
+          },
+          {
+            "expr": "rate(llm_parser_requests_total[1m])",
+            "legendFormat": "LLM-Parser",
+            "refId": "C"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "palette-classic"},
+            "custom": {"drawStyle": "line", "lineWidth": 2}
+          }
+        }
+      },
+      {
+        "id": 3,
+        "title": "Processing Duration",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+        "targets": [
+          {
+            "expr": "file_ingestor_processing_duration_seconds",
+            "legendFormat": "File-Ingestor",
+            "refId": "A"
+          },
+          {
+            "expr": "ocr_processor_processing_duration_seconds",
+            "legendFormat": "OCR-Processor",
+            "refId": "B"
+          },
+          {
+            "expr": "llm_parser_processing_duration_seconds",
+            "legendFormat": "LLM-Parser",
+            "refId": "C"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "color": {"mode": "palette-classic"},
+            "custom": {"drawStyle": "line", "lineWidth": 2}
+          }
+        }
+      },
+      {
+        "id": 4,
+        "title": "Error Rate",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+        "targets": [
+          {
+            "expr": "rate(file_ingestor_errors_total[5m])",
+            "legendFormat": "File-Ingestor",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(ocr_processor_errors_total[5m])",
+            "legendFormat": "OCR-Processor",
+            "refId": "B"
+          },
+          {
+            "expr": "rate(llm_parser_errors_total[5m])",
+            "legendFormat": "LLM-Parser",
+            "refId": "C"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "palette-classic"},
+            "custom": {"drawStyle": "line", "lineWidth": 2}
+          }
+        }
+      },
+      {
+        "id": 5,
+        "title": "Files Processed",
+        "type": "stat",
+        "gridPos": {"h": 6, "w": 6, "x": 0, "y": 16},
+        "targets": [
+          {
+            "expr": "file_ingestor_files_processed_total",
+            "legendFormat": "Ingested",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "value"},
+            "unit": "short",
+            "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}
+          }
+        }
+      },
+      {
+        "id": 6,
+        "title": "OCR Processing Time",
+        "type": "stat",
+        "gridPos": {"h": 6, "w": 6, "x": 6, "y": 16},
+        "targets": [
+          {
+            "expr": "ocr_processor_processing_duration_seconds",
+            "legendFormat": "Avg Duration",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "value"},
+            "unit": "s",
+            "thresholds": {"mode": "absolute", "steps": [{"color": "blue", "value": null}]}
+          }
+        }
+      },
+      {
+        "id": 7,
+        "title": "LLM Documents Processed",
+        "type": "stat",
+        "gridPos": {"h": 6, "w": 6, "x": 12, "y": 16},
+        "targets": [
+          {
+            "expr": "llm_parser_documents_processed_total",
+            "legendFormat": "Processed",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "value"},
+            "unit": "short",
+            "thresholds": {"mode": "absolute", "steps": [{"color": "purple", "value": null}]}
+          }
+        }
+      },
+      {
+        "id": 8,
+        "title": "Active Alerts",
+        "type": "alertlist",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 22},
+        "targets": [
+          {
+            "expr": "ALERTS",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "show": "current",
+          "sortOrder": 1,
+          "stateFilter": ["alerting", "pending"]
+        }
+      }
+    ],
+    "time": {"from": "now-1h", "to": "now"},
+    "timepicker": {},
+    "templating": {
+      "list": [
+        {
+          "name": "service",
+          "type": "query",
+          "query": "label_values(up, job)",
+          "refresh": 1,
+          "includeAll": true,
+          "multi": true
+        }
+      ]
+    },
+    "refresh": "10s",
+    "schemaVersion": 36,
+    "version": 1,
+    "uid": "smartdoc-overview"
+  }
+}

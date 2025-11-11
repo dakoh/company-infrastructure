@@ -1,0 +1,170 @@
+{
+  // company-infrastructure/monitoring/grafana/dashboards/kafka-metrics.json
+  "dashboard": {
+    "id": null,
+    "title": "Kafka Metrics",
+    "tags": ["kafka", "smartdoc"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Kafka Brokers Status",
+        "type": "stat",
+        "gridPos": {"h": 6, "w": 6, "x": 0, "y": 0},
+        "targets": [
+          {
+            "expr": "kafka_broker_up",
+            "legendFormat": "Broker {{instance}}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "mappings": [
+              {"from": "1", "to": "Online", "type": "special"},
+              {"from": "0", "to": "Offline", "type": "special"}
+            ],
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": null},
+                {"color": "green", "value": 1}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 2,
+        "title": "Topic Messages per Second",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 6},
+        "targets": [
+          {
+            "expr": "rate(kafka_topic_partition_current_offset{topic=~\"smartdoc.*\"}[1m])",
+            "legendFormat": "{{topic}}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops",
+            "color": {"mode": "palette-classic"},
+            "custom": {"drawStyle": "line", "lineWidth": 2}
+          }
+        }
+      },
+      {
+        "id": 3,
+        "title": "Consumer Lag",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 6},
+        "targets": [
+          {
+            "expr": "kafka_consumer_lag",
+            "legendFormat": "{{topic}} - {{group}}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "palette-classic"},
+            "custom": {"drawStyle": "line", "lineWidth": 2},
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "yellow", "value": 100},
+                {"color": "red", "value": 1000}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 4,
+        "title": "Topic Partitions",
+        "type": "bargauge",
+        "gridPos": {"h": 8, "w": 8, "x": 0, "y": 14},
+        "targets": [
+          {
+            "expr": "kafka_topic_partitions{topic=~\"smartdoc.*\"}",
+            "legendFormat": "{{topic}}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "palette-classic"},
+            "custom": {"displayMode": "gradient"}
+          }
+        }
+      },
+      {
+        "id": 5,
+        "title": "Bytes In/Out per Second",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 16, "x": 8, "y": 14},
+        "targets": [
+          {
+            "expr": "rate(kafka_broker_topic_bytes_in[1m])",
+            "legendFormat": "Bytes In - {{topic}}",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(kafka_broker_topic_bytes_out[1m])",
+            "legendFormat": "Bytes Out - {{topic}}",
+            "refId": "B"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "Bps",
+            "color": {"mode": "palette-classic"},
+            "custom": {"drawStyle": "line", "lineWidth": 2}
+          }
+        }
+      },
+      {
+        "id": 6,
+        "title": "Topic List",
+        "type": "table",
+        "gridPos": {"h": 10, "w": 12, "x": 0, "y": 22},
+        "targets": [
+          {
+            "expr": "kafka_topic_partitions{topic=~\"smartdoc.*\"}",
+            "format": "table",
+            "instant": true,
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {"displayMode": "color-text"}
+          }
+        },
+        "options": {
+          "showHeader": true,
+          "sortBy": ["topic"]
+        }
+      }
+    ],
+    "time": {"from": "now-1h", "to": "now"},
+    "timepicker": {},
+    "templating": {
+      "list": [
+        {
+          "name": "topic",
+          "type": "query",
+          "query": "label_values(kafka_topic_partitions, topic)",
+          "refresh": 1,
+          "includeAll": true,
+          "multi": true
+        }
+      ]
+    },
+    "refresh": "15s",
+    "schemaVersion": 36,
+    "version": 1,
+    "uid": "kafka-metrics"
+  }
+}

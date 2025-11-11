@@ -1,0 +1,208 @@
+{
+  // company-infrastructure/monitoring/grafana/dashboards/service-health.json
+  "dashboard": {
+    "id": null,
+    "title": "Service Health Details",
+    "tags": ["smartdoc", "health"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Service Response Time",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, rate(file_ingestor_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "File-Ingestor P95",
+            "refId": "A"
+          },
+          {
+            "expr": "histogram_quantile(0.95, rate(ocr_processor_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "OCR-Processor P95",
+            "refId": "B"
+          },
+          {
+            "expr": "histogram_quantile(0.95, rate(llm_parser_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "LLM-Parser P95",
+            "refId": "C"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "color": {"mode": "palette-classic"},
+            "custom": {"drawStyle": "line", "lineWidth": 2}
+          }
+        }
+      },
+      {
+        "id": 2,
+        "title": "HTTP Status Codes",
+        "type": "piechart",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+        "targets": [
+          {
+            "expr": "sum by (status) (rate(file_ingestor_requests_total[5m]))",
+            "legendFormat": "File-Ingestor {{status}}",
+            "refId": "A"
+          },
+          {
+            "expr": "sum by (status) (rate(ocr_processor_requests_total[5m]))",
+            "legendFormat": "OCR-Processor {{status}}",
+            "refId": "B"
+          },
+          {
+            "expr": "sum by (status) (rate(llm_parser_requests_total[5m]))",
+            "legendFormat": "LLM-Parser {{status}}",
+            "refId": "C"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "palette-classic"}
+          }
+        }
+      },
+      {
+        "id": 3,
+        "title": "Memory Usage",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 8, "x": 0, "y": 8},
+        "targets": [
+          {
+            "expr": "container_memory_usage_bytes{container=~\"file-ingestor.*\"}",
+            "legendFormat": "File-Ingestor",
+            "refId": "A"
+          },
+          {
+            "expr": "container_memory_usage_bytes{container=~\"ocr-processor.*\"}",
+            "legendFormat": "OCR-Processor",
+            "refId": "B"
+          },
+          {
+            "expr": "container_memory_usage_bytes{container=~\"llm-parser.*\"}",
+            "legendFormat": "LLM-Parser",
+            "refId": "C"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "bytes",
+            "color": {"mode": "palette-classic"},
+            "custom": {"drawStyle": "line", "lineWidth": 2}
+          }
+        }
+      },
+      {
+        "id": 4,
+        "title": "CPU Usage",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 8, "x": 8, "y": 8},
+        "targets": [
+          {
+            "expr": "rate(container_cpu_usage_seconds_total{container=~\"file-ingestor.*\"}[1m]) * 100",
+            "legendFormat": "File-Ingestor",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(container_cpu_usage_seconds_total{container=~\"ocr-processor.*\"}[1m]) * 100",
+            "legendFormat": "OCR-Processor",
+            "refId": "B"
+          },
+          {
+            "expr": "rate(container_cpu_usage_seconds_total{container=~\"llm-parser.*\"}[1m]) * 100",
+            "legendFormat": "LLM-Parser",
+            "refId": "C"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "color": {"mode": "palette-classic"},
+            "custom": {"drawStyle": "line", "lineWidth": 2}
+          }
+        }
+      },
+      {
+        "id": 5,
+        "title": "Container Restarts",
+        "type": "stat",
+        "gridPos": {"h": 8, "w": 8, "x": 16, "y": 8},
+        "targets": [
+          {
+            "expr": "increase(container_last_seen{container=~\"file-ingestor.*\"}[1h])",
+            "legendFormat": "File-Ingestor",
+            "refId": "A"
+          },
+          {
+            "expr": "increase(container_last_seen{container=~\"ocr-processor.*\"}[1h])",
+            "legendFormat": "OCR-Processor",
+            "refId": "B"
+          },
+          {
+            "expr": "increase(container_last_seen{container=~\"llm-parser.*\"}[1h])",
+            "legendFormat": "LLM-Parser",
+            "refId": "C"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "yellow", "value": 1},
+                {"color": "red", "value": 3}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 6,
+        "title": "Error Logs",
+        "type": "logs",
+        "gridPos": {"h": 10, "w": 24, "x": 0, "y": 16},
+        "targets": [
+          {
+            "expr": "{container=~\"file-ingestor.*|ocr-processor.*|llm-parser.*\"} |= \"error\"",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "showTime": true,
+          "wrapLogMessage": true,
+          "prettifyLogMessage": true,
+          "enableLogDetails": true
+        }
+      }
+    ],
+    "time": {"from": "now-1h", "to": "now"},
+    "timepicker": {},
+    "templating": {
+      "list": [
+        {
+          "name": "service",
+          "type": "query",
+          "query": "label_values(up, job)",
+          "refresh": 1,
+          "includeAll": true,
+          "multi": true
+        },
+        {
+          "name": "container",
+          "type": "query",
+          "query": "label_values(container_memory_usage_bytes, container)",
+          "refresh": 1,
+          "includeAll": true,
+          "multi": true
+        }
+      ]
+    },
+    "refresh": "10s",
+    "schemaVersion": 36,
+    "version": 1,
+    "uid": "service-health"
+  }
+}
