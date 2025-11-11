@@ -1,0 +1,37 @@
+# Shared Docker Networks for Company Infrastructure
+# Central network management for all projects
+
+version: '3.8'
+
+networks:
+  kafka-cluster-net:
+    driver: bridge
+    name: kafka-cluster-net
+    attachable: true
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+  monitoring-net:
+    driver: bridge
+    name: monitoring-net
+    attachable: true
+    ipam:
+      config:
+        - subnet: 172.21.0.0/16
+
+  smartdoc-net:
+    driver: bridge
+    name: smartdoc-net
+    attachable: true
+    ipam:
+      config:
+        - subnet: 172.22.0.0/16
+
+  proxy-net:
+    driver: bridge
+    name: proxy-net
+    attachable: true
+    ipam:
+      config:
+        - subnet: 172.23.0.0/16

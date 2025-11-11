@@ -1,0 +1,107 @@
+# SmartDoc-AI Service Composition
+# Part of company-infrastructure - connects to central Kafka cluster
+
+version: '3.8'
+
+services:
+  # =================================================================
+  # 1. FILE INGESTOR SERVICE (Producer & Topic Administrator)
+  # =================================================================
+  file-ingestor:
+    build:
+      context: .
+      dockerfile: src/file-ingestor/Dockerfile
+    container_name: smartdoc-file-ingestor
+    environment:
+      # Connect to central Kafka cluster via Docker DNS
+      SMARTDOC_KAFKA_BROKERS: ${KAFKA_BROKERS:-kafka-1:9092,kafka-2:9092,kafka-3:9092}
+      SMARTDOC_KAFKA_CLIENT_ID: smartdoc-file-ingestor
+      SMARTDOC_HOST: 0.0.0.0
+      SMARTDOC_PORT: 8000
+      SMARTDOC_LOG_LEVEL: INFO
+      SMARTDOC_RELOAD: "false"
+      # Kafka client configuration for internal network
+      KAFKA_CLIENT_RETRY_BACKOFF_MS: 1000
+      KAFKA_CLIENT_RECONNECT_BACKOFF_MS: 1000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/input:/data/smartdoc/input
+      - ./data/processed:/data/smartdoc/processed
+      - ./data/rejected:/data/smartdoc/rejected
+      - ./data/temp:/data/smartdoc/temp
+      - ./settings.conf:/app/settings.conf:ro
+    networks:
+      - smartdoc-net
+      - kafka-cluster-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  # =================================================================
+  # 2. OCR PROCESSOR SERVICE (Consumer)
+  # =================================================================
+  ocr-processor:
+    build:
+      context: .
+      dockerfile: src/ocr-processor/Dockerfile
+    container_name: smartdoc-ocr-processor
+    environment:
+      SMARTDOC_KAFKA_BROKERS: ${KAFKA_BROKERS:-kafka-1:9092,kafka-2:9092,kafka-3:9092}
+      SMARTDOC_KAFKA_CLIENT_ID: smartdoc-ocr-processor
+      SMARTDOC_LOG_LEVEL: INFO
+    volumes:
+      - ./settings.conf:/app/settings.conf:ro
+    networks:
+      - smartdoc-net
+      - kafka-cluster-net
+    depends_on:
+      file-ingestor:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # =================================================================
+  # 3. LLM PARSER SERVICE (Consumer + Producer)
+  # =================================================================
+  llm-parser:
+    build:
+      context: .
+      dockerfile: src/llm-parser/Dockerfile
+    container_name: smartdoc-llm-parser
+    environment:
+      SMARTDOC_KAFKA_BROKERS: ${KAFKA_BROKERS:-kafka-1:9092,kafka-2:9092,kafka-3:9092}
+      SMARTDOC_KAFKA_CLIENT_ID: smartdoc-llm-parser
+      SMARTDOC_HOST: 0.0.0.0
+      SMARTDOC_PORT: 8001
+      SMARTDOC_LOG_LEVEL: INFO
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL}
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./settings.conf:/app/settings.conf:ro
+    networks:
+      - smartdoc-net
+      - kafka-cluster-net
+    depends_on:
+      file-ingestor:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+networks:
+  smartdoc-net:
+    external: true
+    name: smartdoc-net
+  kafka-cluster-net:
+    external: true
+    name: kafka-cluster-net

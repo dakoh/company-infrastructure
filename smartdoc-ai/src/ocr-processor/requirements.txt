@@ -1,0 +1,39 @@
+# SmartDoc-AI/src/ocr-processor/requirements.txt
+
+# FastAPI & ASGI
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+
+# Kafka
+aiokafka==0.10.0
+kafka-python==2.0.2
+
+# OCR & Image Processing
+pytesseract==0.3.10
+pillow==10.1.0
+pypdf==3.17.0
+pdf2image==1.16.3
+python-magic==0.4.27
+
+# PaddleOCR (Optional - for advanced OCR)
+# paddleocr==2.7.0
+# paddlepaddle==2.5.1
+
+# Data Processing
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# Async & Utilities
+aiofiles==23.2.1
+asyncio-mqtt==0.13.0
+
+# Configuration
+python-dotenv==1.0.0
+configparser==6.0.0
+
+# Development
+pytest==7.4.3
+pytest-asyncio==0.21.1
+black==23.11.0
+flake8==6.1.0

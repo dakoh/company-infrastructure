@@ -1,0 +1,75 @@
+company-infrastructure/
+├── smartdoc-ai/                           # ✅ Euer aktuelles Projekt
+│   ├── docker-compose.yml                 # ✅ Nur SmartDoc Services
+│   ├── .env                               # ✅ SmartDoc-spezifische Umgebungsvariablen
+│   ├── settings.conf                      # ✅ SmartDoc Konfiguration
+│   ├── src/                               # ✅ Unveränderter Source Code
+│   │   ├── core/                          # ✅ Kernfunktionalität
+│   │   │   ├── __init__.py                # ✅
+│   │   │   ├── base_document.py           # ✅ Basis-Dokumentklasse
+│   │   │   ├── document_processor.py      # ✅ Basis-Verarbeitung
+│   │   │   ├── document_registry.py       # ✅ Registry für Dokumenttypen
+│   │   │   └── base_parser.py             # ✅ Basis-Parser Interface
+│   │   ├── document_types/                # ✅ Dokumenttypen als Plugins
+│   │   │   ├── __init__.py                # ✅ Document Discovery & Registry
+│   │   │   ├── base_document_type.py      # ✅Basis-Dokumenttyp
+│   │   │   └── invoices/                  # ✅ Erster Dokumenttyp (existiert bereits)
+│   │   │       ├── __init__.py            # ✅
+│   │   │       ├── invoice_document.py    # ✅ Invoice-spezifische Implementierung
+│   │   │       ├── invoice_parser.py      # ✅ Invoice-spezifischer Parser
+│   │   │       └── invoice_llm_processor.py # ✅
+│   │   ├── file-ingestor/                 # ✅ 
+│   │   │   └── services/                  # ✅
+│   │   │       └── document_router.py     # ✅
+│   │   ├── ocr-processor/                 # Unverändert  
+│   │   └── llm-parser/                    # ✅ Wird erweitert
+│   │       └── main.py                    # ✅ 
+│   │       └── services/
+│   │           └── llm_orchestrator.py    # ✅
+│   │           └── kafka_consumer.py      # ✅  
+│   ├── data/                          # SmartDoc Daten
+│   │   ├── input/                     # ✅ 
+│   │   ├── processed/                 # ✅ 
+│   │   ├── rejected/                  # ✅ 
+│   │   └── temp/                      # ✅ 
+│   └── README.md
+├── kafka-cluster/                         # Zentraler Kafka Cluster
+│   ├── docker-compose.yml                 # ✅ Kafka + Zookeeper
+│   ├── .env                               # Kafka Konfiguration
+│   ├── config/
+│   │   ├── server.properties              # Kafka Server Config
+│   │   ├── zookeeper.properties           # Zookeeper Config
+│   │   └── client.properties              # Client Config
+│   ├── scripts/
+│   │   ├── create-topics.sh               # Topic Management
+│   │   └── health-check.sh                # Cluster Health
+│   └── monitoring/
+│       ├── prometheus.yml                 # Kafka Metrics
+│       └── dashboard.json                 # Grafana Dashboard
+├── monitoring/                            # Zentrale Überwachung
+│   ├── docker-compose.yml                 # Monitoring Stack
+│   ├── prometheus/
+│   │   ├── prometheus.yml                 # Metrics Configuration
+│   │   └── alerts.yml                     Alert Rules
+│   ├── grafana/
+│   │   ├── provisioning/                  # Dashboards & Datasources
+│   │   └── dashboards/
+│   ├── loki/                              # Log Aggregation
+│   │   └── loki-config.yml
+│   └── node-exporter/                     # System Metrics
+├── shared-networks/                       # Geteilte Netzwerke
+│   └── docker-compose.networks.yml        # Network Definitions
+├── reverse-proxy/                         # Optional: Traefik/Nginx
+│   ├── docker-compose.yml
+│   ├── traefik.yml
+│   └── config/
+├── scripts/                               # Globale Skripte
+│   ├── deploy-all.sh                      # ✅ Deploys entire infrastructure
+│   ├── start-smartdoc.sh                  # ✅ Start only SmartDoc
+│   ├── start-kafka.sh                     # ✅ Start only Kafka
+│   ├── stop-all.sh                        # Stop everything
+│   └── health-check.sh                    # Infrastructure health
+└── README.md                              # Gesamtdokumentation
+
+
+
